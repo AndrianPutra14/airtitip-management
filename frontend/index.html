@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airtitip - Manajemen Titipan Udara</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-section, .data-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        button.secondary {
+            background: #6c757d;
+        }
+        
+        button.danger {
+            background: #dc3545;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+        }
+        
+        .status-processing {
+            background-color: #cce5ff;
+            color: #004085;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+        }
+        
+        .status-shipped {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+        }
+        
+        .status-delivered {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+        }
+        
+        .tab-container {
+            margin-bottom: 1.5rem;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+        
+        .tab-button {
+            background: #e9ecef;
+            border: 1px solid #ddd;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            margin-right: 0.25rem;
+        }
+        
+        .tab-button.active {
+            background: white;
+            border-bottom: 2px solid white;
+            margin-bottom: -1px;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 0 5px 5px 5px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .search-bar {
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Airtitip</h1>
+        <div class="subtitle">Manajemen Titipan Udara</div>
+    </header>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" id="total-orders">0</div>
+            <div class="stat-label">Total Pesanan</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="pending-orders">0</div>
+            <div class="stat-label">Menunggu</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="processing-orders">0</div>
+            <div class="stat-label">Diproses</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="completed-orders">0</div>
+            <div class="stat-label">Selesai</div>
+        </div>
+    </div>
+    
+    <div class="tab-container">
+        <div class="tab-buttons">
+            <button class="tab-button active" onclick="showTab('orders')">Pesanan</button>
+            <button class="tab-button" onclick="showTab('customers')">Pelanggan</button>
+        </div>
+        
+        <div id="orders-tab" class="tab-content active">
+            <div class="container">
+                <div class="form-section">
+                    <h2>Tambah Pesanan Baru</h2>
+                    <form id="order-form">
+                        <div class="form-group">
+                            <label for="customer-name">Nama Pelanggan</label>
+                            <input type="text" id="customer-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-name">Nama Produk</label>
+                            <input type="text" id="product-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Jumlah</label>
+                            <input type="number" id="quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Harga (Rp)</label>
+                            <input type="number" id="price" min="0" step="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <select id="status">
+                                <option value="pending">Menunggu</option>
+                                <option value="processing">Diproses</option>
+                                <option value="shipped">Dikirim</option>
+                                <option value="delivered">Diterima</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">Catatan</label>
+                            <textarea id="notes" rows="3"></textarea>
+                        </div>
+                        <button type="submit">Tambah Pesanan</button>
+                        <button type="button" class="secondary" onclick="resetForm('order')">Reset Form</button>
+                    </form>
+                </div>
+                
+                <div class="data-section">
+                    <h2>Daftar Pesanan</h2>
+                    <div class="search-bar">
+                        <input type="text" id="order-search" placeholder="Cari pesanan...">
+                    </div>
+                    <table id="orders-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama Pelanggan</th>
+                                <th>Produk</th>
+                                <th>Jumlah</th>
+                                <th>Harga</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div id="customers-tab" class="tab-content">
+            <div class="container">
+                <div class="form-section">
+                    <h2>Tambah Pelanggan Baru</h2>
+                    <form id="customer-form">
+                        <div class="form-group">
+                            <label for="customer-full-name">Nama Lengkap</label>
+                            <input type="text" id="customer-full-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-phone">Nomor Telepon</label>
+                            <input type="tel" id="customer-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-email">Email</label>
+                            <input type="email" id="customer-email">
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-address">Alamat</label>
+                            <textarea id="customer-address" rows="3"></textarea>
+                        </div>
+                        <button type="submit">Tambah Pelanggan</button>
+                        <button type="button" class="secondary" onclick="resetForm('customer')">Reset Form</button>
+                    </form>
+                </div>
+                
+                <div class="data-section">
+                    <h2>Daftar Pelanggan</h2>
+                    <div class="search-bar">
+                        <input type="text" id="customer-search" placeholder="Cari pelanggan...">
+                    </div>
+                    <table id="customers-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Telepon</th>
+                                <th>Email</th>
+                                <th>Alamat</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let orders = [];
+        let customers = [];
+        
+        // DOM elements
+        const ordersTableBody = document.querySelector('#orders-table tbody');
+        const customersTableBody = document.querySelector('#customers-table tbody');
+        
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab content and activate button
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR'
+            }).format(amount);
+        }
+        
+        // Format date
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('id-ID');
+        }
+        
+        // Render orders table
+        function renderOrdersTable() {
+            ordersTableBody.innerHTML = '';
+            
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                
+                // Determine status class
+                let statusClass = '';
+                switch(order.status) {
+                    case 'pending': statusClass = 'status-pending'; break;
+                    case 'processing': statusClass = 'status-processing'; break;
+                    case 'shipped': statusClass = 'status-shipped'; break;
+                    case 'delivered': statusClass = 'status-delivered'; break;
+                }
+                
+                row.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${order.customerName}</td>
+                    <td>${order.productName}</td>
+                    <td>${order.quantity}</td>
+                    <td>${formatCurrency(order.price)}</td>
+                    <td><span class="${statusClass}">${getStatusText(order.status)}</span></td>
+                    <td>
+                        <button onclick="editOrder(${order.id})" class="secondary">Edit</button>
+                        <button onclick="deleteOrder(${order.id})" class="danger">Hapus</button>
+                    </td>
+                `;
+                
+                ordersTableBody.appendChild(row);
+            });
+            
+            updateStats();
+        }
+        
+        // Render customers table
+        function renderCustomersTable() {
+            customersTableBody.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.email || '-'}</td>
+                    <td>${customer.address || '-'}</td>
+                    <td>
+                        <button onclick="editCustomer(${customer.id})" class="secondary">Edit</button>
+                        <button onclick="deleteCustomer(${customer.id})" class="danger">Hapus</button>
+                    </td>
+                `;
+                
+                customersTableBody.appendChild(row);
+            });
+        }
+        
+        // Get status text
+        function getStatusText(status) {
+            switch(status) {
+                case 'pending': return 'Menunggu';
+                case 'processing': return 'Diproses';
+                case 'shipped': return 'Dikirim';
+                case 'delivered': return 'Diterima';
+                default: return status;
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            document.getElementById('total-orders').textContent = orders.length;
+            document.getElementById('pending-orders').textContent = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('processing-orders').textContent = orders.filter(o => o.status === 'processing').length;
+            document.getElementById('completed-orders').textContent = orders.filter(o => o.status === 'shipped' || o.status === 'delivered').length;
+        }
+        
+        // Fetch data from API
+        async function fetchData() {
+            try {
+                const [ordersRes, customersRes] = await Promise.all([
+                    fetch('/api/orders'),
+                    fetch('/api/customers')
+                ]);
+                
+                orders = await ordersRes.json();
+                customers = await customersRes.json();
+                
+                renderOrdersTable();
+                renderCustomersTable();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                alert('Gagal memuat data dari server');
+            }
+        }
+        
+        // Submit order
+        async function submitOrder(e) {
+            e.preventDefault();
+            
+            const formData = {
+                customerName: document.getElementById('customer-name').value,
+                productName: document.getElementById('product-name').value,
+                quantity: document.getElementById('quantity').value,
+                price: document.getElementById('price').value,
+                status: document.getElementById('status').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    await fetchData();
+                    resetForm('order');
+                    alert('Pesanan berhasil ditambahkan!');
+                } else {
+                    const error = await response.json();
+                    alert('Gagal menambahkan pesanan: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Error submitting order:', error);
+                alert('Gagal menambahkan pesanan');
+            }
+        }
+        
+        // Submit customer
+        async function submitCustomer(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('customer-full-name').value,
+                phone: document.getElementById('customer-phone').value,
+                email: document.getElementById('customer-email').value,
+                address: document.getElementById('customer-address').value
+            };
+            
+            try {
+                const response = await fetch('/api/customers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    await fetchData();
+                    resetForm('customer');
+                    alert('Pelanggan berhasil ditambahkan!');
+                } else {
+                    const error = await response.json();
+                    alert('Gagal menambahkan pelanggan: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Error submitting customer:', error);
+                alert('Gagal menambahkan pelanggan');
+            }
+        }
+        
+        // Edit order
+        async function editOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            
+            document.getElementById('customer-name').value = order.customerName;
+            document.getElementById('product-name').value = order.productName;
+            document.getElementById('quantity').value = order.quantity;
+            document.getElementById('price').value = order.price;
+            document.getElementById('status').value = order.status;
+            document.getElementById('notes').value = order.notes;
+            
+            // Change form to update mode
+            const form = document.getElementById('order-form');
+            form.onsubmit = async (e) => {
+                e.preventDefault();
+                
+                const formData = {
+                    customerName: document.getElementById('customer-name').value,
+                    productName: document.getElementById('product-name').value,
+                    quantity: document.getElementById('quantity').value,
+                    price: document.getElementById('price').value,
+                    status: document.getElementById('status').value,
+                    notes: document.getElementById('notes').value
+                };
+                
+                try {
+                    const response = await fetch(`/api/orders/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if (response.ok) {
+                        await fetchData();
+                        resetForm('order');
+                        alert('Pesanan berhasil diperbarui!');
+                    } else {
+                        const error = await response.json();
+                        alert('Gagal memperbarui pesanan: ' + error.error);
+                    }
+                } catch (error) {
+                    console.error('Error updating order:', error);
+                    alert('Gagal memperbarui pesanan');
+                }
+            };
+        }
+        
+        // Edit customer
+        async function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+            
+            document.getElementById('customer-full-name').value = customer.name;
+            document.getElementById('customer-phone').value = customer.phone;
+            document.getElementById('customer-email').value = customer.email;
+            document.getElementById('customer-address').value = customer.address;
+            
+            // Change form to update mode
+            const form = document.getElementById('customer-form');
+            form.onsubmit = async (e) => {
+                e.preventDefault();
+                
+                const formData = {
+                    name: document.getElementById('customer-full-name').value,
+                    phone: document.getElementById('customer-phone').value,
+                    email: document.getElementById('customer-email').value,
+                    address: document.getElementById('customer-address').value
+                };
+                
+                try {
+                    const response = await fetch(`/api/customers/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if (response.ok) {
+                        await fetchData();
+                        resetForm('customer');
+                        alert('Pelanggan berhasil diperbarui!');
+                    } else {
+                        const error = await response.json();
+                        alert('Gagal memperbarui pelanggan: ' + error.error);
+                    }
+                } catch (error) {
+                    console.error('Error updating customer:', error);
+                    alert('Gagal memperbarui pelanggan');
+                }
+            };
+        }
+        
+        // Delete order
+        async function deleteOrder(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus pesanan ini?')) return;
+            
+            try {
+                const response = await fetch(`/api/orders/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    await fetchData();
+                    alert('Pesanan berhasil dihapus!');
+                } else {
+                    const error = await response.json();
+                    alert('Gagal menghapus pesanan: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Error deleting order:', error);
+                alert('Gagal menghapus pesanan');
+            }
+        }
+        
+        // Delete customer
+        async function deleteCustomer(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus pelanggan ini?')) return;
+            
+            try {
+                const response = await fetch(`/api/customers/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    await fetchData();
+                    alert('Pelanggan berhasil dihapus!');
+                } else {
+                    const error = await response.json();
+                    alert('Gagal menghapus pelanggan: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Error deleting customer:', error);
+                alert('Gagal menghapus pelanggan');
+            }
+        }
+        
+        // Reset form
+        function resetForm(formType) {
+            if (formType === 'order') {
+                document.getElementById('order-form').reset();
+                document.getElementById('order-form').onsubmit = submitOrder;
+            } else if (formType === 'customer') {
+                document.getElementById('customer-form').reset();
+                document.getElementById('customer-form').onsubmit = submitCustomer;
+            }
+        }
+        
+        // Search functionality
+        function setupSearch() {
+            document.getElementById('order-search').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredOrders = orders.filter(order => 
+                    order.customerName.toLowerCase().includes(searchTerm) ||
+                    order.productName.toLowerCase().includes(searchTerm) ||
+                    order.id.toString().includes(searchTerm)
+                );
+                
+                // Temporarily replace orders with filtered results for table rendering
+                const originalOrders = [...orders];
+                orders = filteredOrders;
+                renderOrdersTable();
+                
+                // Restore original array after rendering
+                orders = originalOrders;
+            });
+            
+            document.getElementById('customer-search').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredCustomers = customers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchTerm) ||
+                    customer.phone.includes(searchTerm) ||
+                    customer.id.toString().includes(searchTerm)
+                );
+                
+                // Temporarily replace customers with filtered results for table rendering
+                const originalCustomers = [...customers];
+                customers = filteredCustomers;
+                renderCustomersTable();
+                
+                // Restore original array after rendering
+                customers = originalCustomers;
+            });
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('order-form').onsubmit = submitOrder;
+            document.getElementById('customer-form').onsubmit = submitCustomer;
+            
+            fetchData();
+            setupSearch();
+            
+            // Refresh data every 30 seconds
+            setInterval(fetchData, 30000);
+        });
+    </script>
+</body>
+</html>
