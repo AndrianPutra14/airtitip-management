@@ -1,19 +1,27 @@
-# Airtitip Application
+# AirTitip
 
-Aplikasi manajemen titipan udara untuk membantu mengelola pesanan, pengiriman, dan pelacakan barang.
+A package delivery app that connects senders with travelers (penumpang) who can carry packages during their trips.
 
-## Struktur Project
-- `/backend` - Server API Node.js
-- `/frontend` - Antarmuka pengguna
-- `/data` - Penyimpanan data lokal
+## Tech Stack
+- **Frontend**: Flutter 3.13.6 (Dart 3.1.3)
+- **Backend**: Golang REST API
+- **Platform**: iOS and macOS (Xcode 14.2)
 
-## Teknologi
-- Backend: Node.js dengan Express
-- Frontend: HTML/JavaScript sederhana
-- Database: JSON file
+## Screens
+Based on 64 screens from Figma design.
 
-## Cara Menjalankan
-1. Pastikan Node.js terinstal
-2. Jalankan `npm install` di folder backend
-3. Jalankan `node server.js` di folder backend
-4. Buka `frontend/index.html` di browser
+## Development Setup
+
+### Flutter Frontend
+```bash
+cd frontend
+flutter pub get
+flutter run
+```
+
+### Golang Backend
+```bash
+cd backend
+go mod tidy
+go run main.go
+```
